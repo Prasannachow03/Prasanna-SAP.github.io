@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B. Lakshmi Prasanna — SAP ABAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F1B2D;
+    --navy-deep:#0A1320;
+    --card:#162439;
+    --card-line:#26395A;
+    --cream:#F5F2EA;
+    --cream-dim:#C9CAC2;
+    --steel:#6E94B5;
+    --amber:#C98A3C;
+    --green-ok:#4F9D6E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- scanline texture ---------- */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    opacity:.5;
+  }
+
+  /* ---------- top command bar ---------- */
+  .cmdbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; gap:12px;
+    background:var(--navy-deep);
+    border-bottom:1px solid var(--card-line);
+    padding:10px 24px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--steel);
+  }
+  .cmdbar .dot{width:7px;height:7px;border-radius:50%;background:var(--green-ok);box-shadow:0 0 6px var(--green-ok);}
+  .cmdbar .path{color:var(--cream-dim);}
+  .cmdbar .tcode{
+    margin-left:auto; display:flex; gap:18px;
+  }
+  .cmdbar .tcode span{cursor:pointer; transition:color .2s;}
+  .cmdbar .tcode span:hover, .cmdbar .tcode span.active{color:var(--amber);}
+  @media (max-width:720px){ .cmdbar .tcode{display:none;} }
+
+  section{ padding:120px 8vw 80px; position:relative; }
+  .label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--amber);
+    text-transform:uppercase;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:18px;
+  }
+  .label::before{content:"";width:18px;height:1px;background:var(--amber);}
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:600; letter-spacing:-.01em;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:160px;
+    border-bottom:1px solid var(--card-line);
+  }
+  .hero-top{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--steel);
+    display:flex; gap:24px; flex-wrap:wrap; margin-bottom:28px;
+  }
+  .hero-top b{color:var(--cream-dim); font-weight:500;}
+  .hero h1{
+    font-size:clamp(2.6rem,7vw,5.6rem);
+    line-height:1.02;
+    color:var(--cream);
+    max-width:14ch;
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--steel); font-weight:500;
+  }
+  .hero .role{
+    font-family:'IBM Plex Mono',monospace;
+    margin-top:26px; font-size:16px; color:var(--amber);
+    display:flex; align-items:center; gap:10px;
+  }
+  .cursor{
+    display:inline-block; width:9px; height:18px; background:var(--amber);
+    animation:blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+  .hero p.lede{
+    margin-top:26px; max-width:58ch; font-size:17px; line-height:1.65; color:var(--cream-dim);
+  }
+  .hero-cta{ margin-top:40px; display:flex; gap:16px; flex-wrap:wrap; }
+  .btn{
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+    padding:13px 22px; border:1px solid var(--card-line); border-radius:2px;
+    transition:all .2s ease; letter-spacing:.02em;
+  }
+  .btn.primary{ background:var(--amber); color:var(--navy-deep); border-color:var(--amber); font-weight:600;}
+  .btn.primary:hover{ background:#dba055; }
+  .btn.ghost:hover{ border-color:var(--amber); color:var(--amber); }
+
+  .status-strip{
+    margin-top:64px; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--card-line);
+  }
+  .status-strip div{
+    padding:18px 0 0; border-right:1px solid var(--card-line);
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .status-strip div:last-child{border-right:none;}
+  .status-strip .num{ color:var(--cream); font-size:22px; font-weight:600;}
+  .status-strip .cap{ color:var(--steel); font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-top:4px;}
+  @media (max-width:720px){ .status-strip{grid-template-columns:repeat(2,1fr);} .status-strip div{padding-top:14px;margin-bottom:14px;} }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .sec-head{ display:flex; align-items:baseline; gap:18px; margin-bottom:48px; flex-wrap:wrap;}
+  .sec-head h2{ font-size:clamp(1.8rem,3.4vw,2.6rem); color:var(--cream);}
+  .sec-head .idx{ font-family:'IBM Plex Mono',monospace; color:var(--card-line); font-size:13px; }
+
+  /* ---------- ABOUT / SUMMARY ---------- */
+  .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:60px; }
+  @media (max-width:880px){ .about-grid{grid-template-columns:1fr;} }
+  .about-grid p{ color:var(--cream-dim); line-height:1.8; font-size:16px; margin-bottom:18px; }
+  .about-grid p:first-of-type{ color:var(--cream); font-size:18px; }
+
+  .dd-table{
+    border:1px solid var(--card-line); border-radius:3px; overflow:hidden;
+    background:var(--card);
+  }
+  .dd-table .ddh{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; color:var(--steel);
+    text-transform:uppercase; padding:12px 18px; border-bottom:1px solid var(--card-line); background:rgba(255,255,255,.02);
+  }
+  .dd-row{
+    display:flex; justify-content:space-between; padding:13px 18px;
+    border-bottom:1px solid var(--card-line); font-size:14px;
+  }
+  .dd-row:last-child{border-bottom:none;}
+  .dd-row .k{ color:var(--steel); font-family:'IBM Plex Mono',monospace; font-size:12.5px;}
+  .dd-row .v{ color:var(--cream); text-align:right; }
+
+  /* ---------- SKILLS ---------- */
+  .skill-cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--card-line); border:1px solid var(--card-line); }
+  @media (max-width:880px){ .skill-cols{grid-template-columns:1fr;} }
+  .skill-col{ background:var(--navy); padding:30px 28px; }
+  .skill-col h4{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--amber); text-transform:uppercase;
+    letter-spacing:.08em; margin-bottom:18px;
+  }
+  .skill-col ul{ list-style:none; }
+  .skill-col li{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:9px 0; border-bottom:1px solid var(--card-line); font-size:14.5px; color:var(--cream-dim);
+  }
+  .skill-col li:last-child{border-bottom:none;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; padding:2px 8px; border-radius:10px;
+    background:rgba(79,157,110,.15); color:var(--green-ok); border:1px solid rgba(79,157,110,.35);
+  }
+  .pill.train{ background:rgba(201,138,60,.15); color:var(--amber); border-color:rgba(201,138,60,.35); }
+
+  /* ---------- PROJECTS ---------- */
+  .proj-card{
+    border:1px solid var(--card-line); border-radius:4px; background:var(--card);
+    margin-bottom:28px; overflow:hidden;
+  }
+  .proj-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
+    padding:28px 30px; border-bottom:1px solid var(--card-line); flex-wrap:wrap;
+  }
+  .proj-head h3{ font-size:1.5rem; color:var(--cream); }
+  .proj-head .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--navy-deep);
+    background:var(--steel); padding:5px 12px; border-radius:2px; white-space:nowrap; align-self:flex-start;
+  }
+  .proj-body{ padding:26px 30px; }
+  .proj-body ul{ list-style:none; }
+  .proj-body li{
+    position:relative; padding-left:22px; margin-bottom:12px; color:var(--cream-dim); line-height:1.6; font-size:15px;
+  }
+  .proj-body li::before{
+    content:"›"; position:absolute; left:0; top:0; color:var(--amber); font-family:'IBM Plex Mono',monospace; font-weight:600;
+  }
+  .stack-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+  .stack-chip{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; padding:5px 11px;
+    border:1px solid var(--card-line); border-radius:20px; color:var(--cream-dim);
+  }
+
+  /* ---------- ABAP PRACTICE LOG ---------- */
+  .log{
+    border:1px solid var(--card-line); border-radius:4px; background:var(--navy-deep); overflow:hidden;
+  }
+  .log-row{
+    display:grid; grid-template-columns:36px 1fr; gap:16px; padding:16px 24px;
+    border-bottom:1px solid var(--card-line); font-size:14.5px;
+  }
+  .log-row:last-child{border-bottom:none;}
+  .log-row .n{ font-family:'IBM Plex Mono',monospace; color:var(--card-line); }
+  .log-row .t{ color:var(--steel); font-family:'IBM Plex Mono',monospace; font-weight:600; }
+  .log-row .d{ color:var(--cream-dim); margin-top:2px; }
+
+  /* ---------- TIMELINE (education / training) ---------- */
+  .tl{ position:relative; padding-left:32px; border-left:1px solid var(--card-line); }
+  .tl-item{ position:relative; margin-bottom:36px; }
+  .tl-item::before{
+    content:""; position:absolute; left:-37px; top:4px; width:11px; height:11px;
+    border-radius:50%; background:var(--navy); border:2px solid var(--amber);
+  }
+  .tl-item .when{ font-family:'IBM Plex Mono',monospace; color:var(--steel); font-size:12.5px; margin-bottom:6px; }
+  .tl-item h4{ font-size:1.15rem; color:var(--cream); font-weight:600; font-family:'Fraunces',serif; }
+  .tl-item .meta{ color:var(--cream-dim); font-size:14px; margin-top:4px; }
+  .tl-item .pct{ color:var(--green-ok); font-family:'IBM Plex Mono',monospace; font-size:12.5px; margin-top:4px; }
+
+  /* ---------- CERTS GRID ---------- */
+  .cert-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (max-width:720px){ .cert-grid{grid-template-columns:1fr;} }
+  .cert{
+    border:1px solid var(--card-line); border-radius:3px; padding:18px 20px;
+    display:flex; gap:14px; align-items:flex-start; background:var(--card);
+  }
+  .cert .ico{
+    font-family:'IBM Plex Mono',monospace; color:var(--amber); font-size:13px; border:1px solid var(--amber);
+    border-radius:50%; width:28px; height:28px; min-width:28px; display:flex; align-items:center; justify-content:center;
+  }
+  .cert .body{ font-size:14px; color:var(--cream-dim); line-height:1.5; }
+  .cert .body b{ color:var(--cream); font-weight:600; }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  .contact{
+    border-top:1px solid var(--card-line); text-align:left;
+  }
+  .contact h2{ font-size:clamp(2rem,5vw,3.4rem); max-width:16ch; margin-bottom:24px;}
+  .contact-row{ display:flex; gap:40px; flex-wrap:wrap; margin-top:40px; }
+  .contact-item .label2{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--steel); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;
+  }
+  .contact-item .val{ font-size:17px; color:var(--cream); }
+  .contact-item .val a:hover{ color:var(--amber); }
+  footer{
+    padding:30px 8vw; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--card-line);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+
+  .fadeUp{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+  .fadeUp.show{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="cmdbar">
+  <span class="dot"></span>
+  <span class="path">/SYSTEM &nbsp;PRASANNA_PORTFOLIO &nbsp;CLIENT&nbsp;100</span>
+  <div class="tcode">
+    <span onclick="document.getElementById('about').scrollIntoView()">/PROF</span>
+    <span onclick="document.getElementById('skills').scrollIntoView()">/SKIL</span>
+    <span onclick="document.getElementById('projects').scrollIntoView()">/PROJ</span>
+    <span onclick="document.getElementById('training').scrollIntoView()">/EDUC</span>
+    <span onclick="document.getElementById('certs').scrollIntoView()">/CERT</span>
+    <span onclick="document.getElementById('contact').scrollIntoView()">/CONT</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-top">
+    <span><b>SAP ABAP</b> Certified Trainee</span>
+    <span>·</span>
+    <span>Vignan University, Guntur</span>
+    <span>·</span>
+    <span>B.Tech (AI &amp; ML), 2027</span>
+  </div>
+  <h1>Balusu Lakshmi <em>Prasanna</em></h1>
+  <div class="role">DISPLAY&nbsp;&gt;&nbsp; ABAP Developer in training, building toward ECC &amp; S/4HANA delivery work<span class="cursor"></span></div>
+  <p class="lede">Trained across the ABAP development lifecycle — Data Dictionary, ALV reporting, Smartforms, BAPIs/BADIs, and RICEF — with a parallel build of full-stack and ML projects that keep the engineering instincts sharp.</p>
+  <div class="hero-cta">
+    <a class="btn primary" href="mailto:prasanna6963@gmail.com">Email me →</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/lakshmi-prasanna-balusu-aaab86329/" target="_blank" rel="noopener">View LinkedIn</a>
+    <a class="btn ghost" href="tel:8639659521">Call 86396 59521</a>
+  </div>
+  <div class="status-strip">
+    <div><div class="num">3 mo</div><div class="cap">ABAP Training, NexGen Scholars</div></div>
+    <div><div class="num">2</div><div class="cap">Full-stack / ML Projects Shipped</div></div>
+    <div><div class="num">12+</div><div class="cap">Certifications &amp; Job Simulations</div></div>
+    <div><div class="num">3</div><div class="cap">Languages — Telugu, English, Tamil</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-head"><span class="idx">01</span><h2>Profile Summary</h2></div>
+  <div class="about-grid">
+    <div class="fadeUp">
+      <p>Trained in the design, development, and coding of ABAP programs and ALV reports, with hands-on grounding in Data Dictionary objects — tables, data elements, domains, indexes, views, append structures, and search helps.</p>
+      <p>Comfortable across classical, interactive, and ALV reporting; proficient in Smartforms; working knowledge of BAPIs and BADIs gained through structured RICEF-concept training. Exposure extends to enhancements (user exits, BADIs), IDocs, SAP Notes implementation, and early performance tuning — plus a first look at ABAP on HANA, SAP SD, and SAP MM.</p>
+      <p>Outside the SAP stack, I build — a MobileNetV2 image classifier deployed for real-time inference, and a full-stack appointment platform with role-based access and live booking. Self-learner, fast learner, and a believer that teamwork and curiosity outlast any single tool.</p>
+    </div>
+    <div class="fadeUp dd-table">
+      <div class="ddh">SE11 — Personal Data Dictionary</div>
+      <div class="dd-row"><span class="k">FULL_NAME</span><span class="v">Balusu Lakshmi Prasanna</span></div>
+      <div class="dd-row"><span class="k">DOB</span><span class="v">03 Sep 2006</span></div>
+      <div class="dd-row"><span class="k">FATHER</span><span class="v">Balusu Narayana Murthy</span></div>
+      <div class="dd-row"><span class="k">MOTHER</span><span class="v">Balusu Lakshmi Aruna Kumari</span></div>
+      <div class="dd-row"><span class="k">LOCATION</span><span class="v">Ramachandrapuram, East Godavari, AP</span></div>
+      <div class="dd-row"><span class="k">LANGUAGES</span><span class="v">Telugu, English, Tamil</span></div>
+      <div class="dd-row"><span class="k">INTERESTS</span><span class="v">Tech reading, online courses, puzzles</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-head"><span class="idx">02</span><h2>Technical Skills</h2></div>
+  <div class="skill-cols fadeUp">
+    <div class="skill-col">
+      <h4>ERP &amp; Language</h4>
+      <ul>
+        <li>SAP R/3 (4.7, ECC 6.0/7.4) <span class="pill train">Trained</span></li>
+        <li>ABAP/4 <span class="pill train">Trained</span></li>
+        <li>ABAP on HANA <span class="pill">Exposure</span></li>
+        <li>HDB (Database) <span class="pill">Exposure</span></li>
+      </ul>
+    </div>
+    <div class="skill-col">
+      <h4>ABAP Development</h4>
+      <ul>
+        <li>Data Dictionary &amp; CDS Views <span class="pill train">Trained</span></li>
+        <li>ALV / Classical / Interactive Reports <span class="pill train">Trained</span></li>
+        <li>Smartforms <span class="pill train">Trained</span></li>
+        <li>BAPIs, BADIs, User Exits <span class="pill">Exposure</span></li>
+        <li>IDocs &amp; Proxies <span class="pill">Exposure</span></li>
+        <li>SAP Notes &amp; Performance Tuning <span class="pill">Exposure</span></li>
+      </ul>
+    </div>
+    <div class="skill-col">
+      <h4>Application Build</h4>
+      <ul>
+        <li>Python, TensorFlow / Keras <span class="pill">Applied</span></li>
+        <li>React.js, Node.js, Express <span class="pill">Applied</span></li>
+        <li>PostgreSQL, SQLite, Socket.io <span class="pill">Applied</span></li>
+        <li>MS Office <span class="pill">Trained</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-head"><span class="idx">03</span><h2>Project Experience</h2></div>
+
+  <div class="proj-card fadeUp">
+    <div class="proj-head">
+      <h3>Web-Based Cattle &amp; Buffalo Breed Recognition System</h3>
+      <span class="tag">Main Project</span>
+    </div>
+    <div class="proj-body">
+      <ul>
+        <li>Designed and deployed a MobileNetV2 classification model achieving 78% accuracy at an 8.66MB edge-optimized size.</li>
+        <li>Preprocessed a 10-breed dataset using augmentation and normalization, improving generalization through confidence-based refinement.</li>
+        <li>Improved prediction reliability with geospatial contextual refinement and a confidence-based Learning Lab module.</li>
+        <li>Deployed via Streamlit with real-time inference at 120ms latency, integrating geospatial contextual filtering.</li>
+      </ul>
+      <div class="stack-row">
+        <span class="stack-chip">Python</span><span class="stack-chip">TensorFlow / Keras</span>
+        <span class="stack-chip">MobileNetV2</span><span class="stack-chip">Streamlit</span>
+        <span class="stack-chip">SQLite</span><span class="stack-chip">NumPy</span><span class="stack-chip">OpenCV</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card fadeUp">
+    <div class="proj-head">
+      <h3>Doctor Appointment System</h3>
+      <span class="tag">Mini Project</span>
+    </div>
+    <div class="proj-body">
+      <ul>
+        <li>Architected a full-stack platform with React.js, Node.js, and Express, with JWT auth and role-based access for Admin, Doctor, and Patient roles.</li>
+        <li>Engineered real-time appointment booking via Socket.io and PostgreSQL triggers for automated rating updates.</li>
+        <li>Built an analytics dashboard using Recharts with secure, role-protected monitoring and doctor management.</li>
+      </ul>
+      <div class="stack-row">
+        <span class="stack-chip">React.js</span><span class="stack-chip">Node.js</span>
+        <span class="stack-chip">PostgreSQL</span><span class="stack-chip">Socket.io</span>
+        <span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Framer Motion</span><span class="stack-chip">Vite</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-head" style="margin-top:54px;"><span class="idx">03.1</span><h2 style="font-size:1.4rem;">ABAP Practice Log</h2></div>
+  <div class="log fadeUp">
+    <div class="log-row"><span class="n">01</span><div><span class="t">DDIC —</span> <span class="d">Created tables and maintained foreign-key relationships between two tables; built CDS views.</span></div></div>
+    <div class="log-row"><span class="n">02</span><div><span class="t">REPORTS —</span> <span class="d">Built a sales report and a purchase report using ALV output.</span></div></div>
+    <div class="log-row"><span class="n">03</span><div><span class="t">ENHANCEMENTS —</span> <span class="d">Introduced to user exits and BADI extension points within standard programs.</span></div></div>
+    <div class="log-row"><span class="n">04</span><div><span class="t">FORMS —</span> <span class="d">Practiced output layout design using Smartforms.</span></div></div>
+    <div class="log-row"><span class="n">05</span><div><span class="t">INTERFACES —</span> <span class="d">Worked with IDocs and proxy-based data exchange concepts.</span></div></div>
+    <div class="log-row"><span class="n">06</span><div><span class="t">DEBUGGING —</span> <span class="d">Practiced both foreground and background debugging techniques.</span></div></div>
+  </div>
+</section>
+
+<!-- TRAINING / EDUCATION -->
+<section id="training">
+  <div class="sec-head"><span class="idx">04</span><h2>Training &amp; Education</h2></div>
+  <div class="tl fadeUp">
+    <div class="tl-item">
+      <div class="when">MAY 2026 — AUG 2026</div>
+      <h4>SAP ABAP Trainee</h4>
+      <div class="meta">NexGen Scholars Pvt Limited · 3-month training program</div>
+    </div>
+    <div class="tl-item">
+      <div class="when">2023 — 2027 (Expected)</div>
+      <h4>B.Tech, Artificial Intelligence &amp; Machine Learning</h4>
+      <div class="meta">Vignan's Foundation for Science, Technology &amp; Research — Deemed University</div>
+      <div class="pct">79.2%</div>
+    </div>
+    <div class="tl-item">
+      <div class="when">2023</div>
+      <h4>Intermediate</h4>
+      <div class="meta">Sasi Junior College, State Board</div>
+      <div class="pct">98.2%</div>
+    </div>
+    <div class="tl-item">
+      <div class="when">2021</div>
+      <h4>SSC</h4>
+      <div class="meta">Bhashyam Public School, State Board</div>
+      <div class="pct">97%</div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="sec-head"><span class="idx">05</span><h2>Strengths &amp; Certifications</h2></div>
+  <div class="cert-grid fadeUp">
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>SAP Certified Associate</b> — Back-End Developer, ABAP Cloud</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>AWS Solutions Architecture</b> certification</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Programming using Java</b> — Infosys Springboard</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>GenAI-powered Data Analytics</b> job simulation — TATA</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Data Analytics Virtual Experience</b> — Forage</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Technology Apprenticeship</b> job simulation — Accenture (Forage)</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Preliminary English Test</b> — Cambridge University</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Organizational Behaviour</b> — NPTEL</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>E-Business</b> — NPTEL</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Leadership and Management</b> — NPTEL</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Web Development Internship</b> — completed</div></div>
+    <div class="cert"><span class="ico">✓</span><div class="body"><b>Coding consistency badges</b> — HackerRank, CodeChef, LeetCode</div></div>
+  </div>
+  <p style="margin-top:22px; color:var(--cream-dim); font-size:14.5px; max-width:60ch;">Also active as an NSS volunteer throughout B.Tech, contributing to community service activities, and a regular participant in hackathons and hands-on learning projects.</p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="sec-head"><span class="idx">06</span><h2 style="margin:0;">Let's connect</h2></div>
+  <h2>Open to ABAP &amp; SAP development opportunities.</h2>
+  <div class="hero-cta">
+    <a class="btn primary" href="mailto:prasanna6963@gmail.com">prasanna6963@gmail.com</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/lakshmi-prasanna-balusu-aaab86329/" target="_blank" rel="noopener">LinkedIn Profile</a>
+  </div>
+  <div class="contact-row">
+    <div class="contact-item">
+      <div class="label2">Phone</div>
+      <div class="val"><a href="tel:8639659521">86396 59521</a></div>
+    </div>
+    <div class="contact-item">
+      <div class="label2">Location</div>
+      <div class="val">Ramachandrapuram, East Godavari, AP</div>
+    </div>
+    <div class="contact-item">
+      <div class="label2">University</div>
+      <div class="val">Vignan's Foundation for Science, Technology &amp; Research</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 B. Lakshmi Prasanna</span>
+  <span>/SYSTEM STATUS: OPEN TO WORK</span>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); });
+  },{threshold:.05, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.fadeUp').forEach(el=>obs.observe(el));
+
+  // active tcode highlight
+  const sections = ['about','skills','projects','training','certs','contact'];
+  const tcodes = document.querySelectorAll('.tcode span');
+  const secObs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const idx = sections.indexOf(e.target.id);
+        tcodes.forEach(t=>t.classList.remove('active'));
+        if(idx>-1 && tcodes[idx]) tcodes[idx].classList.add('active');
+      }
+    });
+  },{threshold:.4});
+  sections.forEach(id=>{ const el=document.getElementById(id); if(el) secObs.observe(el); });
+</script>
+
+</body>
+</html>
